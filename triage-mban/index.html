@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Benchmark Technologique | MBAN</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --ink: #0a0f1e;
+  --ink2: #111827;
+  --panel: #141c2e;
+  --panel2: #1a2438;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --blue: #3b6bff;
+  --blue2: #5b85ff;
+  --cyan: #00d4ff;
+  --green: #00c98d;
+  --amber: #ffb830;
+  --red: #ff4d6d;
+  --white: #f0f4ff;
+  --muted: #7a8aaa;
+  --muted2: #4a5568;
+  --sol1: #3b6bff;
+  --sol2: #00c98d;
+  --sol3: #ffb830;
+  --radius: 14px;
+  --t: all 0.3s cubic-bezier(.4,0,.2,1);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'IBM Plex Sans',sans-serif;
+  background:var(--ink);
+  color:var(--white);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 5%, rgba(59,107,255,.12) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 40% at 85% 90%, rgba(0,212,255,.06) 0%,transparent 55%);
+  pointer-events:none;z-index:0;
+}
+
+/* ─── NAV ─── */
+#topbar{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  background:rgba(10,15,30,.88);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 28px;
+  display:flex;align-items:center;height:54px;gap:24px;
+}
+.logo{
+  font-family:'Playfair Display',serif;
+  font-size:14px;letter-spacing:.04em;
+  color:var(--blue2);white-space:nowrap;
+}
+.steps{flex:1;display:flex;align-items:center;gap:0;overflow:hidden;}
+.step{
+  display:flex;align-items:center;gap:7px;
+  font-size:11px;font-weight:500;color:var(--muted);
+  white-space:nowrap;cursor:pointer;transition:var(--t);
+}
+.step.active{color:var(--white);}
+.step.done{color:var(--blue2);}
+.step-n{
+  width:22px;height:22px;border-radius:50%;
+  border:1.5px solid currentColor;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:600;flex-shrink:0;transition:var(--t);
+}
+.step.active .step-n{background:var(--blue);border-color:var(--blue);color:white;box-shadow:0 0 12px rgba(59,107,255,.5);}
+.step.done .step-n{background:var(--panel2);border-color:var(--blue2);}
+.step-line{flex:1;height:1px;background:var(--border);margin:0 8px;min-width:12px;transition:var(--t);}
+.step-line.done{background:var(--blue);}
+
+/* ─── SCREENS ─── */
+.screen{
+  display:none;min-height:100vh;
+  padding:74px 28px 60px;
+  position:relative;z-index:1;
+  animation:appear .4s cubic-bezier(.4,0,.2,1);
+}
+.screen.active{display:block;}
+@keyframes appear{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.wrap{max-width:960px;margin:0 auto;}
+
+/* ─── TYPOGRAPHY ─── */
+.tag{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  padding:5px 13px;border-radius:100px;margin-bottom:20px;
+}
+.tag.blue{color:var(--cyan);background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.18);}
+.tag.green{color:var(--green);background:rgba(0,201,141,.08);border:1px solid rgba(0,201,141,.2);}
+
+h1.hero{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(34px,5.5vw,58px);line-height:1.08;margin-bottom:14px;
+}
+h1.hero em{font-style:italic;color:var(--blue2);}
+.sub{font-size:15px;color:var(--muted);line-height:1.7;max-width:560px;margin-bottom:32px;}
+
+h2.section{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(22px,3.5vw,36px);margin-bottom:6px;
+}
+.section-sub{font-size:13px;color:var(--muted);margin-bottom:28px;}
+
+/* ─── BMC ─── */
+.bmc{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  grid-template-rows:auto auto auto;
+  gap:5px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px;
+  margin-bottom:28px;
+}
+.bc{
+  background:rgba(59,107,255,.07);
+  border:1px solid rgba(59,107,255,.14);
+  border-radius:8px;padding:10px 12px;
+}
+.bc h4{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin-bottom:4px;}
+.bc p{font-size:10px;color:var(--muted);line-height:1.45;}
+.bc.r2{grid-row:span 2;}
+
+/* ─── INITIATIVE CARDS ─── */
+.init-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.init-grid .ic:last-child:nth-child(odd){grid-column:span 2;}
+.ic{
+  background:var(--panel);
+  border:2px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px;cursor:pointer;transition:var(--t);
+  position:relative;overflow:hidden;
+}
+.ic::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(59,107,255,.12),transparent);
+  opacity:0;transition:var(--t);
+}
+.ic:hover{border-color:rgba(59,107,255,.3);transform:translateY(-2px);}
+.ic:hover::after{opacity:1;}
+.ic.sel{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue),0 6px 28px rgba(59,107,255,.22);}
+.ic.sel::after{opacity:1;}
+.ic-num{
+  font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  background:var(--blue);color:white;
+  padding:3px 10px;border-radius:100px;display:inline-flex;margin-bottom:10px;
+}
+.ic.sel .ic-num{background:linear-gradient(135deg,var(--blue),var(--cyan));}
+.ic h3{font-size:13px;font-weight:600;margin-bottom:8px;line-height:1.4;}
+.ic .obj{
+  font-size:11px;color:var(--muted);line-height:1.5;
+  padding-top:8px;border-top:1px solid var(--border);
+}
+.ic .obj strong{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--cyan);}
+
+/* ─── EXPERT PANEL ─── */
+.expert-panel{
+  background:linear-gradient(135deg,rgba(0,201,141,.06),rgba(59,107,255,.06));
+  border:1px solid rgba(0,201,141,.2);
+  border-radius:var(--radius);
+  padding:20px 24px;margin-bottom:28px;
+  display:flex;gap:16px;align-items:flex-start;
+}
+.expert-avatar{
+  width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--green),var(--blue));
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.expert-title{font-size:11px;font-weight:700;color:var(--green);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;}
+.expert-text{font-size:13px;color:var(--muted);line-height:1.65;}
+.expert-text strong{color:var(--white);}
+
+/* ─── SOLUTION EDITOR ─── */
+.sol-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+.sol-card{
+  border-radius:var(--radius);
+  padding:16px;border:2px solid var(--border);
+  position:relative;
+}
+.sol-card.s1{border-color:rgba(59,107,255,.35);background:rgba(59,107,255,.06);}
+.sol-card.s2{border-color:rgba(0,201,141,.35);background:rgba(0,201,141,.06);}
+.sol-card.s3{border-color:rgba(255,184,48,.35);background:rgba(255,184,48,.06);}
+.sol-dot{
+  width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;
+}
+.s1 .sol-dot{background:var(--sol1);}
+.s2 .sol-dot{background:var(--sol2);}
+.s3 .sol-dot{background:var(--sol3);}
+.sol-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;}
+.s1 .sol-label{color:var(--blue2);}
+.s2 .sol-label{color:var(--green);}
+.s3 .sol-label{color:var(--amber);}
+.sol-name-input{
+  width:100%;background:rgba(255,255,255,.05);
+  border:1px solid var(--border2);border-radius:8px;
+  color:var(--white);font-family:'IBM Plex Sans',sans-serif;
+  font-size:13px;font-weight:600;padding:9px 12px;outline:none;
+  transition:var(--t);
+}
+.s1 .sol-name-input:focus{border-color:var(--blue);}
+.s2 .sol-name-input:focus{border-color:var(--green);}
+.s3 .sol-name-input:focus{border-color:var(--amber);}
+.sol-why{font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px;}
+
+/* ─── TRIAGE TABLE ─── */
+.triage-hdr{
+  display:flex;align-items:center;gap:14px;margin-bottom:24px;
+  padding-bottom:16px;border-bottom:1px solid var(--border);
+}
+.triage-badge{
+  width:44px;height:44px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:18px;
+}
+.triage-hdr h2{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:2px;}
+.triage-hdr p{font-size:12px;color:var(--muted);}
+
+.bench-table{width:100%;border-collapse:collapse;margin-bottom:24px;}
+.bench-table th{
+  font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted);padding:8px 14px;
+  border-bottom:1px solid var(--border2);text-align:left;
+}
+.bench-table td{
+  padding:12px 14px;border-bottom:1px solid var(--border);
+  vertical-align:top;
+}
+.bench-table tr:last-child td{border-bottom:none;}
+.sol-row-label{
+  display:flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:600;
+}
+.sdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.sdot.c1{background:var(--sol1);}
+.sdot.c2{background:var(--sol2);}
+.sdot.c3{background:var(--sol3);}
+
+/* form elements */
+.fselect,.finput,.ftextarea{
+  width:100%;background:rgba(255,255,255,.04);
+  border:1px solid var(--border2);border-radius:8px;
+  color:var(--white);font-family:'IBM Plex Sans',sans-serif;
+  font-size:12px;padding:8px 11px;outline:none;
+  transition:var(--t);-webkit-appearance:none;
+}
+.fselect{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237a8aaa' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+  padding-right:28px;cursor:pointer;
+}
+.fselect option{background:var(--panel);}
+.ftextarea{resize:vertical;min-height:72px;line-height:1.55;font-size:12px;}
+.fselect:focus,.finput:focus,.ftextarea:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(59,107,255,.2);}
+
+/* ─── HYPE CURVE ─── */
+.hype-wrap{
+  background:var(--panel2);border:1px solid var(--border);
+  border-radius:10px;padding:16px 12px 8px;
+}
+.hype-svg{width:100%;height:auto;display:block;}
+.hype-pt{cursor:pointer;}
+.hype-pt circle{fill:var(--panel);stroke:var(--muted2);stroke-width:2;transition:all .2s;}
+.hype-pt:hover circle{stroke:var(--blue2);fill:rgba(59,107,255,.2);}
+.hype-pt.sel-1 circle{fill:var(--sol1);stroke:var(--sol1);filter:drop-shadow(0 0 6px rgba(59,107,255,.7));}
+.hype-pt.sel-2 circle{fill:var(--sol2);stroke:var(--sol2);filter:drop-shadow(0 0 6px rgba(0,201,141,.7));}
+.hype-pt.sel-3 circle{fill:var(--sol3);stroke:var(--sol3);filter:drop-shadow(0 0 6px rgba(255,184,48,.7));}
+.hype-pt text{fill:var(--muted);font-size:8.5px;font-family:'IBM Plex Sans',sans-serif;pointer-events:none;}
+.hype-pt.sel-1 text,.hype-pt.sel-2 text,.hype-pt.sel-3 text{fill:var(--white);font-weight:600;}
+
+/* ─── MAGIC QUADRANT ─── */
+.mq-outer{
+  background:var(--panel2);border:1px solid var(--border);
+  border-radius:10px;padding:16px;
+}
+.mq-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  grid-template-rows:1fr 1fr;
+  gap:5px;aspect-ratio:1;max-width:260px;
+}
+.mq-q{
+  border-radius:8px;border:2px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;padding:10px;text-align:center;transition:var(--t);
+  position:relative;overflow:hidden;
+}
+.mq-q:hover{border-color:rgba(255,255,255,.18);transform:scale(1.02);}
+.mq-q .mq-icon{font-size:20px;margin-bottom:5px;}
+.mq-q .mq-name{font-size:11px;font-weight:700;color:var(--muted);transition:var(--t);}
+.mq-q .mq-desc{font-size:9px;color:var(--muted2);margin-top:3px;line-height:1.3;}
+
+/* MQ selected states per solution */
+.mq-q.sel-sol1{border-color:var(--sol1)!important;background:rgba(59,107,255,.1);}
+.mq-q.sel-sol1 .mq-name{color:var(--white);}
+.mq-q.sel-sol2{border-color:var(--sol2)!important;background:rgba(0,201,141,.08);}
+.mq-q.sel-sol2 .mq-name{color:var(--white);}
+.mq-q.sel-sol3{border-color:var(--sol3)!important;background:rgba(255,184,48,.08);}
+.mq-q.sel-sol3 .mq-name{color:var(--white);}
+
+.mq-sel-dots{
+  display:flex;gap:4px;margin-top:4px;justify-content:center;flex-wrap:wrap;
+}
+.mq-sol-badge{
+  font-size:9px;font-weight:600;padding:2px 7px;border-radius:100px;
+  display:inline-flex;align-items:center;gap:4px;
+}
+
+.mq-axes{display:flex;justify-content:center;gap:24px;margin-top:10px;font-size:9px;color:var(--muted2);}
+
+/* ─── TRAPS ─── */
+.traps-mini{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.trap-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:6px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  font-size:10px;cursor:pointer;transition:var(--t);
+  white-space:nowrap;
+}
+.trap-pill:hover{border-color:rgba(255,255,255,.2);}
+.trap-pill.on{background:rgba(59,107,255,.1);border-color:rgba(59,107,255,.3);color:var(--blue2);}
+.trap-pill .tp-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;display:none;}
+.trap-pill.on .tp-dot{display:block;}
+
+/* ─── CRITERIA ─── */
+.crit-table{width:100%;border-collapse:collapse;}
+.crit-table th{
+  font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--border2);text-align:left;
+}
+.crit-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.crit-table tr:last-child td{border-bottom:none;}
+.crit-name{font-size:12px;font-weight:600;}
+.crit-desc{font-size:10px;color:var(--muted);margin-top:2px;}
+
+.stars-row{display:flex;gap:3px;}
+.star{font-size:18px;cursor:pointer;transition:var(--t);filter:grayscale(1) opacity(.25);user-select:none;}
+.star.on{filter:none;}
+.star:hover{transform:scale(1.15);}
+
+.score-chip{
+  font-size:16px;font-weight:700;font-family:'IBM Plex Mono',monospace;
+  width:38px;height:38px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.05);border:1px solid var(--border);
+}
+.score-chip.c1{border-color:rgba(59,107,255,.4);color:var(--blue2);}
+.score-chip.c2{border-color:rgba(0,201,141,.4);color:var(--green);}
+.score-chip.c3{border-color:rgba(255,184,48,.4);color:var(--amber);}
+
+/* ─── RECO ─── */
+.reco-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+.reco-btn{
+  padding:6px 14px;border-radius:100px;font-size:11px;font-weight:600;
+  border:1.5px solid var(--border);background:transparent;color:var(--muted);
+  cursor:pointer;transition:var(--t);
+}
+.reco-btn.go.on{background:rgba(0,201,141,.12);border-color:var(--green);color:var(--green);}
+.reco-btn.maybe.on{background:rgba(255,184,48,.1);border-color:var(--amber);color:var(--amber);}
+.reco-btn.reject.on{background:rgba(255,77,109,.08);border-color:var(--red);color:var(--red);}
+
+/* ─── SCORE TOTALS ─── */
+.totals-row{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  margin:20px 0;
+}
+.total-card{
+  border-radius:var(--radius);padding:16px 18px;
+  border:1px solid var(--border);
+}
+.total-card.c1{border-color:rgba(59,107,255,.3);background:rgba(59,107,255,.06);}
+.total-card.c2{border-color:rgba(0,201,141,.3);background:rgba(0,201,141,.06);}
+.total-card.c3{border-color:rgba(255,184,48,.3);background:rgba(255,184,48,.06);}
+.total-num{
+  font-family:'Playfair Display',serif;font-size:40px;line-height:1;
+}
+.c1 .total-num{color:var(--blue2);}
+.c2 .total-num{color:var(--green);}
+.c3 .total-num{color:var(--amber);}
+.total-lbl{font-size:11px;color:var(--muted);margin-top:4px;}
+.total-name{font-size:13px;font-weight:600;margin-bottom:8px;}
+.mini-bars{margin-top:8px;}
+.mini-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.mini-bar-label{font-size:10px;color:var(--muted);width:90px;flex-shrink:0;}
+.mini-bar-track{flex:1;height:5px;background:rgba(255,255,255,.07);border-radius:100px;overflow:hidden;}
+.mini-bar-fill{height:100%;border-radius:100px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+.c1 .mini-bar-fill{background:var(--sol1);}
+.c2 .mini-bar-fill{background:var(--sol2);}
+.c3 .mini-bar-fill{background:var(--sol3);}
+.mini-bar-val{font-size:10px;font-family:'IBM Plex Mono',monospace;width:16px;}
+
+/* ─── WINNER ─── */
+.winner-banner{
+  border-radius:var(--radius);padding:22px 28px;
+  background:linear-gradient(135deg,rgba(0,201,141,.1),rgba(59,107,255,.08));
+  border:1px solid rgba(0,201,141,.25);
+  display:flex;align-items:center;gap:20px;margin:24px 0;
+}
+.winner-trophy{font-size:36px;}
+.winner-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:4px;}
+.winner-name{font-family:'Playfair Display',serif;font-size:24px;}
+.winner-reco{font-size:13px;color:var(--muted);margin-top:4px;}
+
+/* ─── SUMMARY GRID ─── */
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;}
+.sum-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+.sum-card.full{grid-column:span 2;}
+.sum-card h4{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--cyan);margin-bottom:10px;}
+.sum-hype-row{display:flex;align-items:center;gap:10px;margin-top:8px;}
+.sum-hype-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.sum-mq-mini{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;max-width:160px;aspect-ratio:1;margin-top:10px;}
+.smq-q{border-radius:5px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted2);text-align:center;padding:4px;}
+.smq-q.on{border-color:var(--blue);color:var(--white);font-weight:700;}
+
+/* ─── BUTTONS ─── */
+.btn-p{
+  display:inline-flex;align-items:center;gap:9px;
+  background:linear-gradient(135deg,var(--blue),var(--blue2));
+  color:white;font-size:13px;font-weight:600;
+  padding:12px 28px;border-radius:100px;border:none;cursor:pointer;
+  transition:var(--t);box-shadow:0 4px 18px rgba(59,107,255,.3);
+  font-family:'IBM Plex Sans',sans-serif;
+}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(59,107,255,.4);}
+.btn-p:disabled{opacity:.38;cursor:not-allowed;transform:none;}
+.btn-g{
+  display:inline-flex;align-items:center;gap:8px;
+  background:transparent;color:var(--muted);font-size:13px;font-weight:500;
+  padding:11px 22px;border-radius:100px;
+  border:1px solid var(--border);cursor:pointer;transition:var(--t);
+  font-family:'IBM Plex Sans',sans-serif;
+}
+.btn-g:hover{border-color:var(--muted);color:var(--white);}
+.btn-row{display:flex;align-items:center;gap:12px;margin-top:32px;}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:680px){
+  .screen{padding:64px 16px 40px;}
+  .sol-cards,.init-grid,.sum-grid{grid-template-columns:1fr;}
+  .init-grid .ic:last-child:nth-child(odd){grid-column:span 1;}
+  .sum-card.full{grid-column:span 1;}
+  .totals-row{grid-template-columns:1fr;}
+  .steps .step-lbl{display:none;}
+  .bmc{grid-template-columns:1fr 1fr;}
+  .bc.r2{grid-row:span 1;}
+}
+@media print{
+  #topbar{display:none;}
+  .screen{padding-top:16px;}
+  .btn-row,.expert-panel{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="logo">MBAN | Benchmark</div>
+  <div class="steps">
+    <div class="step active" id="sd0" onclick="goTo(0)"><div class="step-n">1</div><span class="step-lbl">Contexte</span></div>
+    <div class="step-line" id="sl0"></div>
+    <div class="step active" id="sd1" onclick="goTo(1)"><div class="step-n">2</div><span class="step-lbl">Initiative</span></div>
+    <div class="step-line" id="sl1"></div>
+    <div class="step" id="sd2"><div class="step-n">3</div><span class="step-lbl">Solutions</span></div>
+    <div class="step-line" id="sl2"></div>
+    <div class="step" id="sd3"><div class="step-n">4</div><span class="step-lbl">Triage 1</span></div>
+    <div class="step-line" id="sl3"></div>
+    <div class="step" id="sd4"><div class="step-n">5</div><span class="step-lbl">Triage 2</span></div>
+    <div class="step-line" id="sl4"></div>
+    <div class="step" id="sd5"><div class="step-n">6</div><span class="step-lbl">Triage 3</span></div>
+    <div class="step-line" id="sl5"></div>
+    <div class="step" id="sd6"><div class="step-n">7</div><span class="step-lbl">Résumé</span></div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 0 : MISE EN SITUATION ══ -->
+<div class="screen active" id="screen-0">
+  <div class="wrap">
+    <div class="tag blue">📋 Cours — Veille Technologique</div>
+    <h1 class="hero">Benchmark <em>Technologique</em><br>MBAN</h1>
+    <p class="sub">Comparez 3 solutions pour une initiative de la Micro-Brasserie Artisanale du Nord à travers un processus de triage structuré en 3 niveaux.</p>
+
+    <div class="bmc">
+      <div class="bc">
+        <h4>Proposition de valeur</h4>
+        <p>Bières artisanales de qualité supérieure, ingrédients locaux, méthodes durables</p>
+      </div>
+      <div class="bc">
+        <h4>Segments de clients</h4>
+        <p>Amateurs de bières artisanales, bars et restaurants locaux, distributeurs régionaux, touristes</p>
+      </div>
+      <div class="bc r2">
+        <h4>Canaux</h4>
+        <p>Vente directe à la brasserie, distribution via distributeurs tiers, vente en ligne</p>
+      </div>
+      <div class="bc">
+        <h4>Relations clients</h4>
+        <p>Relations directes en salle de dégustation, service à la clientèle en ligne, relations avec distributeurs</p>
+      </div>
+      <div class="bc">
+        <h4>Flux de revenus</h4>
+        <p>Vente de bière (brasserie, en ligne, distribution), visites et événements — ~25M$/an</p>
+      </div>
+      <div class="bc">
+        <h4>Ressources clés</h4>
+        <p>Installations de brassage, personnel qualifié (~50 emp.), ingrédients de qualité, marque forte</p>
+      </div>
+      <div class="bc">
+        <h4>Activités clés</h4>
+        <p>Brassage, marketing et promotion, service à la clientèle, gestion de la distribution</p>
+      </div>
+      <div class="bc">
+        <h4>Partenariats clés</h4>
+        <p>Fournisseurs d'ingrédients, distributeurs, partenaires marketing</p>
+      </div>
+      <div class="bc">
+        <h4>Structure de coûts</h4>
+        <p>Matières premières, frais de personnel, exploitation brasserie, distribution et marketing</p>
+      </div>
+    </div>
+
+    <h2 class="section">Les 5 initiatives à l'étude</h2>
+    <div style="display:grid;gap:8px;margin-bottom:32px;">
+      <div style="display:flex;align-items:flex-start;gap:14px;padding:12px 16px;background:var(--panel);border:1px solid var(--border);border-radius:10px;">
+        <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">1</div>
+        <div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">Nouvelle plateforme e-commerce plus intuitive et mobile-friendly</div><div style="font-size:11px;color:var(--muted);">Augmenter les ventes en ligne de 30% au cours des 18 prochains mois</div></div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:14px;padding:12px 16px;background:var(--panel);border:1px solid var(--border);border-radius:10px;">
+        <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">2</div>
+        <div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">Implémentation d'un CRM et formation du personnel</div><div style="font-size:11px;color:var(--muted);">Suivre et analyser les interactions avec au moins 95% des clients d'ici 6 mois</div></div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:14px;padding:12px 16px;background:var(--panel);border:1px solid var(--border);border-radius:10px;">
+        <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">3</div>
+        <div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">Système d'IA pour la gestion de la production</div><div style="font-size:11px;color:var(--muted);">Automatiser 50% des processus de gestion de la production dans les 24 prochains mois</div></div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:14px;padding:12px 16px;background:var(--panel);border:1px solid var(--border);border-radius:10px;">
+        <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">4</div>
+        <div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">Chatbot service client web et réseaux sociaux</div><div style="font-size:11px;color:var(--muted);">Réduire le temps de réponse de 20% dans les 6 prochains mois</div></div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:14px;padding:12px 16px;background:var(--panel);border:1px solid var(--border);border-radius:10px;">
+        <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">5</div>
+        <div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">Plateforme de gestion des réseaux sociaux</div><div style="font-size:11px;color:var(--muted);">Augmenter l'engagement de 25% dans les 12 prochains mois</div></div>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn-p" onclick="goTo(1)">Choisir une initiative →</button></div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 1 : SÉLECTION INITIATIVE ══ -->
+<div class="screen" id="screen-1">
+  <div class="wrap">
+    <h2 class="section">Sélectionnez l'initiative</h2>
+    <p class="section-sub">L'analyse portera sur 3 solutions concurrentes pour l'initiative choisie.</p>
+    <div class="init-grid">
+      <div class="ic" onclick="pickInit(1)" id="ic1"><div class="ic-num">Initiative 1</div><h3>Nouvelle plateforme e-commerce intuitive et mobile-friendly</h3><div class="obj"><strong>Objectif</strong> — Augmenter les ventes en ligne de 30% dans les 18 prochains mois. Rejoindre un public plus large et diversifier les revenus.</div></div>
+      <div class="ic" onclick="pickInit(2)" id="ic2"><div class="ic-num">Initiative 2</div><h3>Implémentation d'un CRM et formation du personnel</h3><div class="obj"><strong>Objectif</strong> — Suivre et analyser les interactions avec au moins 95% des clients d'ici 6 mois. Améliorer fidélisation et marketing ciblé.</div></div>
+      <div class="ic" onclick="pickInit(3)" id="ic3"><div class="ic-num">Initiative 3</div><h3>Système d'IA pour la gestion de la production</h3><div class="obj"><strong>Objectif</strong> — Automatiser 50% des processus de gestion de la production dans les 24 mois. Réduire les erreurs et libérer du temps.</div></div>
+      <div class="ic" onclick="pickInit(4)" id="ic4"><div class="ic-num">Initiative 4</div><h3>Chatbot service client web et réseaux sociaux</h3><div class="obj"><strong>Objectif</strong> — Réduire le temps de réponse de 20% dans les 6 prochains mois. Améliorer satisfaction et fidélité à la marque.</div></div>
+      <div class="ic" onclick="pickInit(5)" id="ic5"><div class="ic-num">Initiative 5</div><h3>Plateforme de gestion des réseaux sociaux</h3><div class="obj"><strong>Objectif</strong> — Augmenter l'engagement de 25% dans les 12 prochains mois. Planifier le contenu et attirer de nouveaux clients.</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-g" onclick="goTo(0)">← Retour</button>
+      <button class="btn-p" id="btn-to-2" onclick="goTo(2)" disabled>Voir les solutions recommandées →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 2 : SOLUTIONS ══ -->
+<div class="screen" id="screen-2">
+  <div class="wrap">
+    <h2 class="section">3 solutions à comparer</h2>
+    <p class="section-sub">Analyse d'expert — vous pouvez modifier les noms des solutions.</p>
+    <div class="expert-panel" id="expert-panel-2">
+      <div class="expert-avatar">🎯</div>
+      <div>
+        <div class="expert-title">Spécialiste en transformation digitale</div>
+        <div class="expert-text" id="expert-text-2">Chargement...</div>
+      </div>
+    </div>
+    <div class="sol-cards">
+      <div class="sol-card s1">
+        <div class="sol-label"><span class="sol-dot"></span>Solution A</div>
+        <input class="sol-name-input" id="sol-name-0" type="text" placeholder="Nom de la solution...">
+        <div class="sol-why" id="sol-why-0"></div>
+      </div>
+      <div class="sol-card s2">
+        <div class="sol-label"><span class="sol-dot"></span>Solution B</div>
+        <input class="sol-name-input" id="sol-name-1" type="text" placeholder="Nom de la solution...">
+        <div class="sol-why" id="sol-why-1"></div>
+      </div>
+      <div class="sol-card s3">
+        <div class="sol-label"><span class="sol-dot"></span>Solution C</div>
+        <input class="sol-name-input" id="sol-name-2" type="text" placeholder="Nom de la solution...">
+        <div class="sol-why" id="sol-why-2"></div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-g" onclick="goTo(1)">← Retour</button>
+      <button class="btn-p" onclick="buildTriage1(); goTo(3)">Démarrer le Triage 1 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 3 : TRIAGE 1 — HYPE CYCLE ══ -->
+<div class="screen" id="screen-3">
+  <div class="wrap">
+    <div class="triage-hdr">
+      <div class="triage-badge">1</div>
+      <div><h2>1er Triage | Hype Cycle Gartner</h2><p>Positionnez chaque solution sur la courbe de maturité technologique</p></div>
+    </div>
+    <div id="t1-rows"></div>
+    <div class="btn-row">
+      <button class="btn-g" onclick="goTo(2)">← Retour</button>
+      <button class="btn-p" onclick="goTo(4)">Continuer vers Triage 2 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 4 : TRIAGE 2 — MAGIC QUADRANT ══ -->
+<div class="screen" id="screen-4">
+  <div class="wrap">
+    <div class="triage-hdr">
+      <div class="triage-badge">2</div>
+      <div><h2>2e Triage | Magic Quadrant / Capterra</h2><p>Positionnez chaque solution dans le quadrant Gartner</p></div>
+    </div>
+    <div id="t2-rows"></div>
+    <div class="btn-row">
+      <button class="btn-g" onclick="goTo(3)">← Retour</button>
+      <button class="btn-p" onclick="goTo(5)">Continuer vers Triage 3 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 5 : TRIAGE 3 — GRILLE CRITÈRES ══ -->
+<div class="screen" id="screen-5">
+  <div class="wrap">
+    <div class="triage-hdr">
+      <div class="triage-badge">3</div>
+      <div><h2>3e Triage | Grille d'évaluation finale</h2><p>Évaluez chaque solution sur 4 critères décisionnels (1 à 5 étoiles)</p></div>
+    </div>
+    <div id="t3-rows"></div>
+    <div id="totals-section" style="margin-top:24px;"></div>
+    <div class="btn-row">
+      <button class="btn-g" onclick="goTo(4)">← Retour</button>
+      <button class="btn-p" onclick="buildSummary(); goTo(6)">Voir le résumé →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 6 : RÉSUMÉ ══ -->
+<div class="screen" id="screen-6">
+  <div class="wrap">
+    <div class="tag green">✅ Analyse complète</div>
+    <h2 class="section">Résumé du benchmark</h2>
+    <p class="section-sub">Vue d'ensemble comparative des 3 solutions à travers les 3 niveaux de triage.</p>
+    <div id="sum-content"></div>
+    <div class="btn-row">
+      <button class="btn-g" onclick="goTo(5)">← Modifier</button>
+      <button class="btn-p" onclick="window.print()">🖨 Exporter PDF</button>
+      <button class="btn-g" onclick="resetAll()">↺ Recommencer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+const S = {
+  init: null,
+  solNames: ['','',''],
+  t1: [
+    {type:'', stage: null, traps:[]},
+    {type:'', stage: null, traps:[]},
+    {type:'', stage: null, traps:[]}
+  ],
+  t2: [
+    {type:'', cadran:null, notes:'', vendors:[]},
+    {type:'', cadran:null, notes:'', vendors:[]},
+    {type:'', cadran:null, notes:'', vendors:[]}
+  ],
+  t3: [
+    {scores:[null,null,null,null], reco:null},
+    {scores:[null,null,null,null], reco:null},
+    {scores:[null,null,null,null], reco:null}
+  ]
+};
+
+// ─── INITIATIVES DATA ───
+const INITS = {
+  1:{name:'E-commerce intuitive et mobile-friendly', obj:'Augmenter les ventes en ligne de 30% dans les 18 prochains mois'},
+  2:{name:'CRM — Gestion relation client', obj:"Suivre et analyser les interactions avec au moins 95% des clients d'ici 6 mois"},
+  3:{name:"IA pour la gestion de la production", obj:'Automatiser 50% des processus de gestion dans les 24 prochains mois'},
+  4:{name:'Chatbot service client', obj:'Réduire le temps de réponse de 20% dans les 6 prochains mois'},
+  5:{name:'Plateforme de gestion des réseaux sociaux', obj:"Augmenter l'engagement de 25% dans les 12 prochains mois"}
+};
+
+// ─── EXPERT RECOMMENDATIONS PER INITIATIVE ───
+const EXPERT = {
+  1:{
+    insight:"Pour une PME comme MBAN (~50 employés, 25M$/an), l'e-commerce B2C doit être simple, rapide à lancer et optimisé mobile. Je recommande de comparer les 3 plateformes dominantes du marché québécois : Shopify (leader SaaS), WooCommerce (flexibilité open source) et Wix eCommerce (entrée de gamme rapide). Cette triangulation couvre l'éventail prix/complexité/performance.",
+    sols:[
+      {name:'Shopify', why:'Leader mondial du SaaS e-commerce. Idéal PME, mobile-first, +6000 apps. Plateau de productivité Gartner.'},
+      {name:'WooCommerce', why:'Plugin WordPress open source. Grande flexibilité, coût initial faible, mais nécessite ressources techniques.'},
+      {name:'Wix eCommerce', why:"Solution tout-en-un abordable. Mise en ligne rapide, idéale si les ressources techniques sont limitées."}
+    ]
+  },
+  2:{
+    insight:"Pour centraliser le suivi de 95% des interactions clients en 6 mois, la PME a besoin d'un CRM cloud rapide à déployer, adapté aux équipes non-techniques. Je compare HubSpot CRM (le standard PME 2024), Salesforce Essentials (puissance enterprise adaptée) et Zoho CRM (rapport qualité-prix Québec). Ces 3 acteurs couvrent les segments Leaders et Challengers du Magic Quadrant Gartner CRM.",
+    sols:[
+      {name:'HubSpot CRM', why:"Leader Magic Quadrant CRM. Gratuit jusqu'à 1M contacts, interface intuitive, adoption rapide."},
+      {name:'Salesforce Essentials', why:'Standard mondial, écosystème riche, idéal pour scalabilité future. Investissement plus élevé.'},
+      {name:'Zoho CRM', why:'Meilleur rapport qualité-prix du marché. Suite complète, bon support francophone.'}
+    ]
+  },
+  3:{
+    insight:"L'automatisation IA pour la production brassicole est un domaine en émergence. Pour MBAN, je recommande d'évaluer des solutions couvrant le spectre du marché : Microsoft Azure AI (plateforme cloud enterprise), SAP Manufacturing Cloud (ERP spécialisé production) et un outil MES spécialisé brasserie comme BreweryDB / OrchestratedBeer. Cette comparaison révèle les compromis entre généraliste IA et spécialiste sectoriel.",
+    sols:[
+      {name:'Microsoft Azure AI', why:'Plateforme cloud généraliste puissante. Nécessite intégration custom, expertise technique requise.'},
+      {name:'SAP Manufacturing Cloud', why:'ERP production leader. Idéal pour PME en croissance, mais TCO élevé et déploiement long.'},
+      {name:'OrchestratedBeer (MES)', why:'MES spécialisé brasserie. Directement adapté au secteur, adoption facile mais marché niche.'}
+    ]
+  },
+  4:{
+    insight:"Pour réduire le temps de réponse de 20% en 6 mois avec un chatbot, MBAN doit choisir entre des solutions IA génératives récentes et des chatbots établis. Je compare Intercom Fin (IA générative leader), Tidio (PME abordable) et Meta AI (intégration native réseaux sociaux). Ces 3 options couvrent les canaux web + social mentionnés dans l'initiative.",
+    sols:[
+      {name:'Intercom Fin (IA)', why:'Chatbot IA génératif leader 2024. Résout 50%+ des demandes automatiquement. Intégration web+email.'},
+      {name:'Tidio', why:'Solution PME abordable. Interface simple, chatbot + live chat, intégration e-commerce native.'},
+      {name:'Meta AI / Messenger Bot', why:'Intégration native Facebook/Instagram. Idéal pour les réseaux sociaux, gratuit de base.'}
+    ]
+  },
+  5:{
+    insight:"Pour planifier et mesurer l'engagement sur les réseaux sociaux, le marché offre des solutions matures. Je compare Hootsuite (standard industrie), Buffer (simplicité et prix) et Sprout Social (analytics avancés). Pour MBAN, l'objectif +25% d'engagement nécessite non seulement de la planification mais surtout des analytics solides pour ajuster la stratégie de contenu.",
+    sols:[
+      {name:'Hootsuite', why:'Leader historique. Planification multi-réseaux, analytics robustes, bon pour les équipes.'},
+      {name:'Buffer', why:'Interface épurée, prix abordable, idéal petites équipes. Analytics de base mais suffisants.'},
+      {name:'Sprout Social', why:'Analytics les plus avancés du marché. Idéal pour mesurer et optimiser l\'engagement ciblé.'}
+    ]
+  }
+};
+
+const HYPE_LABELS = ['Innovation Trigger','Peak of Expectations','Trough of Disillusion','Slope of Enlightenment','Plateau of Productivity'];
+const HYPE_FR = ['Déclencheur d\'innovation','Pic des attentes','Creux de la désillusion','Pente de l\'illumination','Plateau de productivité'];
+const TRAPS_LIST = ['Surinvestissement prématuré','Attentes irréalistes','Abandon trop rapide','Adoption tardive manquée','Résistance au changement','Sous-estimation des coûts'];
+const CRIT_NAMES = ['Fonctionnalités','Facilité d\'adoption','Coûts (TCO)','Risques'];
+const CRIT_DESC = ['Répond aux besoins de l\'initiative','Facilité d\'implantation et formation','Coût total de possession','Risques techniques et organisationnels'];
+const SOL_COLORS = ['c1','c2','c3'];
+const SOL_LABELS = ['Solution A','Solution B','Solution C'];
+const CADRANS = [
+  {id:'challengers',icon:'⚡',name:'Challengers',desc:'Forte exécution, vision limitée'},
+  {id:'leaders',icon:'👑',name:'Leaders',desc:'Vision et exécution excellentes'},
+  {id:'niche',icon:'🎯',name:'Niche Players',desc:'Vision et exécution limitées'},
+  {id:'visionaries',icon:'🔭',name:'Visionaries',desc:'Forte vision, exécution en dev.'}
+];
+
+// Hype Cycle point coordinates
+const HYPE_COORDS = [
+  {x:100,y:130,lx:100,ly:148,ta:'middle',ya:1},
+  {x:155,y:28,lx:155,ly:16,ta:'middle',ya:-1},
+  {x:258,y:162,lx:258,ly:178,ta:'middle',ya:1},
+  {x:370,y:98,lx:370,ly:86,ta:'middle',ya:-1},
+  {x:490,y:44,lx:490,ly:32,ta:'middle',ya:-1}
+];
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+let cur = 0;
+function goTo(n){
+  document.getElementById('screen-'+cur).classList.remove('active');
+  document.getElementById('screen-'+n).classList.add('active');
+  cur = n;
+  updateNav();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function updateNav(){
+  for(let i=0;i<=6;i++){
+    const d=document.getElementById('sd'+i);
+    d.className='step';
+    if(i<cur)d.classList.add('done');
+    if(i===cur)d.classList.add('active');
+  }
+  for(let i=0;i<=5;i++){
+    const l=document.getElementById('sl'+i);
+    if(l)l.className='step-line'+(i<cur?' done':'');
+  }
+}
+
+// ═══════════════════════════════════════
+// INITIATIVE SELECTION
+// ═══════════════════════════════════════
+function pickInit(n){
+  S.init = n;
+  for(let i=1;i<=5;i++) document.getElementById('ic'+i).classList.toggle('sel',i===n);
+  document.getElementById('btn-to-2').disabled = false;
+  // Load expert data
+  const ex = EXPERT[n];
+  document.getElementById('expert-text-2').innerHTML = ex.insight.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  ex.sols.forEach((s,i)=>{
+    document.getElementById('sol-name-'+i).value = s.name;
+    document.getElementById('sol-why-'+i).textContent = s.why;
+    S.solNames[i] = s.name;
+    S.t1[i].type = guessType(n);
+    S.t2[i].type = guessType(n);
+  });
+}
+function guessType(n){
+  const map={1:'E-commerce',2:'CRM (Gestion relation client)',3:'IA / Apprentissage Machine',4:'Chatbot / IA conversationnelle',5:'Gestion des réseaux sociaux'};
+  return map[n]||'Logiciel SaaS';
+}
+
+// Sync sol name edits
+[0,1,2].forEach(i=>{
+  setTimeout(()=>{
+    const el = document.getElementById('sol-name-'+i);
+    if(el) el.addEventListener('input',()=>S.solNames[i]=el.value);
+  },200);
+});
+
+// ═══════════════════════════════════════
+// BUILD TRIAGE 1
+// ═══════════════════════════════════════
+function buildTriage1(){
+  const wrap = document.getElementById('t1-rows');
+  wrap.innerHTML = '';
+  [0,1,2].forEach(si=>{
+    const color = SOL_COLORS[si];
+    const lbl = SOL_LABELS[si];
+    const name = S.solNames[si]||'Solution';
+    wrap.innerHTML += `
+    <div style="margin-bottom:28px;padding:20px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div class="sdot ${color}"></div>
+        <div style="font-size:14px;font-weight:600;">${lbl} — <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;" id="t1-hdr-${si}">${name}</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Type de solution</div>
+          <select class="fselect" id="t1-type-${si}" onchange="S.t1[${si}].type=this.value">
+            <option value="">— Sélectionnez —</option>
+            ${['Logiciel SaaS','Plateforme Cloud','IA / Apprentissage Machine','Automatisation des processus','CRM (Gestion relation client)','E-commerce','Gestion des réseaux sociaux','Chatbot / IA conversationnelle'].map(o=>`<option ${S.t1[si].type===o?'selected':''}>${o}</option>`).join('')}
+          </select>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:16px;margin-bottom:8px;">Pièges du Hype Cycle</div>
+          <div class="traps-mini" id="traps-${si}">
+            ${TRAPS_LIST.map((t,ti)=>`<span class="trap-pill ${S.t1[si].traps.includes(ti)?'on':''}" onclick="toggleTrap(${si},${ti})" id="trap-${si}-${ti}"><span class="tp-dot"></span>${t}</span>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Position sur le Hype Cycle</div>
+          <div class="hype-wrap">
+            ${buildHypeSVG(si)}
+          </div>
+          <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:5px;">Cliquez sur un point</div>
+          <div id="hype-sel-label-${si}" style="text-align:center;font-size:11px;font-weight:600;color:var(--blue2);margin-top:4px;min-height:18px;">
+            ${S.t1[si].stage!==null ? HYPE_LABELS[S.t1[si].stage]+' — '+HYPE_FR[S.t1[si].stage] : ''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  });
+  // Restore types
+  [0,1,2].forEach(si=>{
+    const el = document.getElementById('t1-type-'+si);
+    if(el && S.t1[si].type) el.value = S.t1[si].type;
+  });
+}
+
+function buildHypeSVG(si){
+  const pts = HYPE_COORDS.map((c,pi)=>{
+    const isSel = S.t1[si].stage === pi;
+    const selClass = isSel ? `sel-${si+1}` : '';
+    const labelLines = HYPE_LABELS[pi].split(' ');
+    return `<g class="hype-pt ${selClass}" id="hpt-${si}-${pi}" onclick="selectHype(${si},${pi})" style="cursor:pointer;">
+      <circle cx="${c.x}" cy="${c.y}" r="7"/>
+      <text x="${c.lx}" y="${c.ya===1?c.ly+10:c.ly}" text-anchor="${c.ta}" dy="${c.ya===1?'0':'-8'}" style="font-size:7.5px">${labelLines[0]}</text>
+      ${labelLines[1]?`<text x="${c.lx}" y="${c.ya===1?c.ly+20:c.ly-8}" text-anchor="${c.ta}" dy="${c.ya===1?'0':'-0'}" style="font-size:7.5px">${labelLines[1]+(labelLines[2]?' '+labelLines[2]:'')}</text>`:''}
+    </g>`;
+  }).join('');
+  return `<svg viewBox="0 0 580 210" class="hype-svg" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="hg${si}" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#3b6bff"/><stop offset="100%" stop-color="#00d4ff"/>
+      </linearGradient>
+    </defs>
+    <line x1="50" y1="175" x2="565" y2="175" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+    <line x1="50" y1="10" x2="50" y2="178" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+    <path d="M50,172 C70,172 82,158 100,130 C118,102 132,40 155,28 C178,16 188,70 208,112 C228,154 244,165 258,162 C280,158 310,140 370,98 C420,64 450,52 490,44 C530,36 550,40 565,38"
+      fill="none" stroke="url(#hg${si})" stroke-width="2" stroke-linecap="round"/>
+    <path d="M50,172 C70,172 82,158 100,130 C118,102 132,40 155,28 C178,16 188,70 208,112 C228,154 244,165 258,162 C280,158 310,140 370,98 C420,64 450,52 490,44 C530,36 550,40 565,38 L565,175 L50,175 Z"
+      fill="url(#hg${si})" opacity="0.07"/>
+    <text x="54" y="190" fill="#4a5568" font-size="8" font-family="IBM Plex Sans">Temps →</text>
+    <text x="25" y="100" fill="#4a5568" font-size="8" font-family="IBM Plex Sans" transform="rotate(-90,25,100)">Attentes</text>
+    ${pts}
+  </svg>`;
+}
+
+function selectHype(si, pi){
+  S.t1[si].stage = pi;
+  for(let p=0;p<5;p++){
+    const el = document.getElementById(`hpt-${si}-${p}`);
+    if(el){
+      el.className = `hype-pt${p===pi?' sel-'+(si+1):''}`;
+    }
+  }
+  const lbl = document.getElementById(`hype-sel-label-${si}`);
+  if(lbl) lbl.textContent = HYPE_LABELS[pi]+' — '+HYPE_FR[pi];
+}
+
+function toggleTrap(si, ti){
+  const arr = S.t1[si].traps;
+  const idx = arr.indexOf(ti);
+  if(idx===-1) arr.push(ti); else arr.splice(idx,1);
+  document.getElementById(`trap-${si}-${ti}`).classList.toggle('on', arr.includes(ti));
+}
+
+// ═══════════════════════════════════════
+// BUILD TRIAGE 2
+// ═══════════════════════════════════════
+function buildTriage2(){
+  const wrap = document.getElementById('t2-rows');
+  wrap.innerHTML = '';
+  [0,1,2].forEach(si=>{
+    const color = SOL_COLORS[si];
+    const name = S.solNames[si]||'Solution';
+    wrap.innerHTML += `
+    <div style="margin-bottom:28px;padding:20px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div class="sdot ${color}"></div>
+        <div style="font-size:14px;font-weight:600;">${SOL_LABELS[si]} — <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;">${name}</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start;">
+        <div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Cadran</div>
+          <div class="mq-outer">
+            <div class="mq-grid" style="max-width:220px;aspect-ratio:1;">
+              ${CADRANS.map(q=>`
+                <div class="mq-q ${S.t2[si].cadran===q.id?'sel-sol'+(si+1):''}" id="mq-${si}-${q.id}" onclick="selectMQ(${si},'${q.id}')">
+                  <div class="mq-icon">${q.icon}</div>
+                  <div class="mq-name">${q.name}</div>
+                  <div class="mq-desc">${q.desc}</div>
+                </div>`).join('')}
+            </div>
+            <div class="mq-axes"><span>← Exécution →</span><span>↕ Vision</span></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Type de solution</div>
+          <select class="fselect" id="t2-type-${si}" style="margin-bottom:14px;" onchange="S.t2[${si}].type=this.value">
+            <option value="">— Sélectionnez —</option>
+            ${['Logiciel SaaS','Plateforme Cloud','IA / Apprentissage Machine','Automatisation des processus','CRM (Gestion relation client)','E-commerce','Gestion des réseaux sociaux','Chatbot / IA conversationnelle'].map(o=>`<option ${(S.t2[si].type||guessType(S.init))===o?'selected':''}>${o}</option>`).join('')}
+          </select>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Notes de justification</div>
+          <textarea class="ftextarea" id="t2-notes-${si}" placeholder="Justifiez le positionnement dans ce quadrant. Quelle est la réputation du fournisseur sur le marché? Points forts / faibles..." onchange="S.t2[${si}].notes=this.value">${S.t2[si].notes}</textarea>
+        </div>
+      </div>
+    </div>`;
+  });
+  // Restore types
+  [0,1,2].forEach(si=>{
+    const el = document.getElementById('t2-type-'+si);
+    if(el) el.value = S.t2[si].type || guessType(S.init);
+  });
+}
+
+function selectMQ(si, qid){
+  S.t2[si].cadran = qid;
+  CADRANS.forEach(q=>{
+    const el = document.getElementById(`mq-${si}-${q.id}`);
+    if(el){
+      el.className = 'mq-q'+(q.id===qid?' sel-sol'+(si+1):'');
+    }
+  });
+}
+
+// ═══════════════════════════════════════
+// BUILD TRIAGE 3
+// ═══════════════════════════════════════
+function buildTriage3(){
+  const wrap = document.getElementById('t3-rows');
+  wrap.innerHTML = '';
+  [0,1,2].forEach(si=>{
+    const color = SOL_COLORS[si];
+    const name = S.solNames[si]||'Solution';
+    wrap.innerHTML += `
+    <div style="margin-bottom:28px;padding:20px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="sdot ${color}"></div>
+          <div style="font-size:14px;font-weight:600;">${SOL_LABELS[si]} — <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;">${name}</span></div>
+        </div>
+        <div class="score-chip ${color}" id="total-chip-${si}">—</div>
+      </div>
+      <table class="crit-table" style="width:100%;">
+        <thead><tr>
+          <th style="width:180px;">Critère</th>
+          <th>Évaluation (1-5)</th>
+          <th>Commentaire</th>
+        </tr></thead>
+        <tbody>
+          ${CRIT_NAMES.map((cn,ci)=>`
+          <tr>
+            <td><div class="crit-name">${cn}</div><div class="crit-desc">${CRIT_DESC[ci]}</div></td>
+            <td>
+              <div class="stars-row" id="stars-${si}-${ci}">
+                ${[1,2,3,4,5].map(v=>`<span class="star ${S.t3[si].scores[ci]>=v?'on':''}" onclick="rateCrit(${si},${ci},${v})">★</span>`).join('')}
+              </div>
+            </td>
+            <td><input class="finput" style="font-size:11px;" placeholder="Remarques..." id="crit-comment-${si}-${ci}"></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      <div style="margin-top:14px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Recommandation</div>
+        <div class="reco-row">
+          <button class="reco-btn go ${S.t3[si].reco==='go'?'on':''}" id="rb-${si}-go" onclick="pickReco(${si},'go')">✅ Aller de l'avant</button>
+          <button class="reco-btn maybe ${S.t3[si].reco==='maybe'?'on':''}" id="rb-${si}-maybe" onclick="pickReco(${si},'maybe')">🔍 À approfondir</button>
+          <button class="reco-btn reject ${S.t3[si].reco==='reject'?'on':''}" id="rb-${si}-reject" onclick="pickReco(${si},'reject')">❌ Rejeter</button>
+        </div>
+      </div>
+    </div>`;
+  });
+  updateTotalsSection();
+}
+
+function rateCrit(si, ci, val){
+  S.t3[si].scores[ci] = val;
+  const stars = document.getElementById(`stars-${si}-${ci}`).querySelectorAll('.star');
+  stars.forEach((s,i)=>s.classList.toggle('on',i<val));
+  updateTotalChip(si);
+  updateTotalsSection();
+}
+
+function updateTotalChip(si){
+  const filled = S.t3[si].scores.filter(s=>s!==null);
+  if(!filled.length) return;
+  const avg = (filled.reduce((a,b)=>a+b,0)/4).toFixed(1);
+  const el = document.getElementById(`total-chip-${si}`);
+  if(el) el.textContent = avg;
+}
+
+function pickReco(si, r){
+  S.t3[si].reco = r;
+  ['go','maybe','reject'].forEach(k=>{
+    const btn = document.getElementById(`rb-${si}-${k}`);
+    if(btn) btn.classList.toggle('on', k===r);
+  });
+}
+
+function updateTotalsSection(){
+  const sec = document.getElementById('totals-section');
+  if(!sec) return;
+  const hasData = S.t3.some(t=>t.scores.some(s=>s!==null));
+  if(!hasData){sec.innerHTML='';return;}
+  const CRIT_SHORT=['Fonctionnalités','Adoption','Coûts','Risques'];
+  sec.innerHTML = `
+    <div style="font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">Comparaison des scores</div>
+    <div class="totals-row">
+      ${[0,1,2].map(si=>{
+        const scores = S.t3[si].scores;
+        const filled = scores.filter(s=>s!==null);
+        const avg = filled.length ? (filled.reduce((a,b)=>a+b,0)/4).toFixed(1) : '—';
+        return `<div class="total-card c${si+1}">
+          <div class="total-name">${S.solNames[si]||SOL_LABELS[si]}</div>
+          <div class="total-num">${avg}</div>
+          <div class="total-lbl">/ 5.0</div>
+          <div class="mini-bars">
+            ${scores.map((s,ci)=>`
+              <div class="mini-bar-row">
+                <span class="mini-bar-label">${CRIT_SHORT[ci]}</span>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${s?(s/5*100):0}%"></div></div>
+                <span class="mini-bar-val">${s||'—'}</span>
+              </div>`).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+// ═══════════════════════════════════════
+// BUILD SUMMARY
+// ═══════════════════════════════════════
+function buildSummary(){
+  const wrap = document.getElementById('sum-content');
+  const init = INITS[S.init]||{name:'—',obj:'—'};
+
+  // Find winner (highest avg score)
+  let bestSi = 0, bestAvg = 0;
+  [0,1,2].forEach(si=>{
+    const filled = S.t3[si].scores.filter(s=>s!==null);
+    if(filled.length){
+      const avg = filled.reduce((a,b)=>a+b,0)/4;
+      if(avg>bestAvg){bestAvg=avg;bestSi=si;}
+    }
+  });
+  const bestName = S.solNames[bestSi]||SOL_LABELS[bestSi];
+  const recoMap = {go:'Recommandée — Aller de l\'avant',maybe:'À approfondir avant décision',reject:'Rejetée — Ne pas retenir'};
+
+  wrap.innerHTML = `
+    <!-- Initiative -->
+    <div class="sum-card" style="margin-bottom:14px;">
+      <h4>Initiative analysée — MBAN</h4>
+      <div style="font-size:16px;font-weight:600;margin-bottom:6px;">Initiative ${S.init} | ${init.name}</div>
+      <div style="font-size:12px;color:var(--muted);">${init.obj}</div>
+    </div>
+
+    <!-- Winner banner -->
+    ${bestAvg>0?`
+    <div class="winner-banner">
+      <div class="winner-trophy">🏆</div>
+      <div>
+        <div class="winner-label">Solution recommandée</div>
+        <div class="winner-name">${bestName}</div>
+        <div class="winner-reco">Score moyen : ${bestAvg.toFixed(1)} / 5 — ${recoMap[S.t3[bestSi].reco]||''}</div>
+      </div>
+    </div>`:''}
+
+    <!-- 3 solution cards -->
+    <div class="sum-grid">
+      ${[0,1,2].map(si=>{
+        const name = S.solNames[si]||SOL_LABELS[si];
+        const t1 = S.t1[si];
+        const t2 = S.t2[si];
+        const t3 = S.t3[si];
+        const filled = t3.scores.filter(s=>s!==null);
+        const avg = filled.length?(filled.reduce((a,b)=>a+b,0)/4).toFixed(1):'—';
+        const hStage = t1.stage!==null?HYPE_LABELS[t1.stage]:'—';
+        const hFr = t1.stage!==null?HYPE_FR[t1.stage]:'';
+        const cadranName = t2.cadran?CADRANS.find(c=>c.id===t2.cadran)?.name||'—':'—';
+        const recoLabel = {go:'✅ Aller de l\'avant',maybe:'🔍 À approfondir',reject:'❌ Rejeter'}[t3.reco]||'—';
+
+        return `<div class="sum-card">
+          <h4 style="color:${si===0?'var(--blue2)':si===1?'var(--green)':'var(--amber)'};">
+            <span class="sdot c${si+1}" style="display:inline-block;margin-right:6px;"></span>${SOL_LABELS[si]}
+          </h4>
+          <div style="font-size:14px;font-weight:700;margin-bottom:12px;">${name}</div>
+
+          <div style="font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;">Triage 1 | Hype Cycle</div>
+          <div class="sum-hype-row">
+            <div class="sum-hype-dot" style="background:${si===0?'var(--sol1)':si===1?'var(--sol2)':'var(--sol3)'}"></div>
+            <div><div style="font-size:12px;font-weight:600;">${hStage}</div><div style="font-size:10px;color:var(--muted);">${hFr}</div></div>
+          </div>
+          ${t1.traps.length?`<div style="font-size:10px;color:var(--muted);margin-top:6px;">Pièges: ${t1.traps.map(i=>TRAPS_LIST[i]).join(', ')}</div>`:''}
+
+          <div style="font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:12px;margin-bottom:4px;">Triage 2 | Magic Quadrant</div>
+          <div style="font-size:12px;font-weight:600;">${cadranName}</div>
+          ${t2.notes?`<div style="font-size:10px;color:var(--muted);margin-top:4px;line-height:1.5;">${t2.notes.substring(0,100)}${t2.notes.length>100?'...':''}</div>`:''}
+
+          <div style="font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:12px;margin-bottom:4px;">Triage 3 | Score moyen</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:700;color:${si===0?'var(--blue2)':si===1?'var(--green)':'var(--amber)'};">${avg}</div>
+          <div style="font-size:10px;color:var(--muted);">/ 5.0</div>
+          <div style="margin-top:8px;font-size:12px;font-weight:600;">${recoLabel}</div>
+        </div>`;
+      }).join('')}
+      ${[0,1,2].length%2===1?'':''}
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════
+// SCREEN TRANSITIONS WITH SIDE EFFECTS
+// ═══════════════════════════════════════
+const origGoTo = goTo;
+window.goTo = function(n){
+  // Save textarea values before leaving t2
+  if(cur===4){
+    [0,1,2].forEach(si=>{
+      const el = document.getElementById(`t2-notes-${si}`);
+      if(el) S.t2[si].notes = el.value;
+      const te = document.getElementById(`t2-type-${si}`);
+      if(te) S.t2[si].type = te.value;
+    });
+  }
+  if(n===3 && cur!==3) buildTriage1();
+  if(n===4 && cur!==4){ buildTriage2(); }
+  if(n===5 && cur!==5){ buildTriage3(); }
+  document.getElementById('screen-'+cur).classList.remove('active');
+  document.getElementById('screen-'+n).classList.add('active');
+  cur = n;
+  updateNav();
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+
+function resetAll(){
+  S.init=null;S.solNames=['','',''];
+  S.t1=[{type:'',stage:null,traps:[]},{type:'',stage:null,traps:[]},{type:'',stage:null,traps:[]}];
+  S.t2=[{type:'',cadran:null,notes:'',vendors:[]},{type:'',cadran:null,notes:'',vendors:[]},{type:'',cadran:null,notes:'',vendors:[]}];
+  S.t3=[{scores:[null,null,null,null],reco:null},{scores:[null,null,null,null],reco:null},{scores:[null,null,null,null],reco:null}];
+  for(let i=1;i<=5;i++) document.getElementById('ic'+i).classList.remove('sel');
+  document.getElementById('btn-to-2').disabled=true;
+  window.goTo(0);
+}
+</script>
+</body>
+</html>
